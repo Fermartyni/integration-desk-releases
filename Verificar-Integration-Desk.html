@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar instalador · Integration Desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#192844;font:16px/1.53 system-ui,sans-serif}
+header{background:#152442;color:white;font-size:17px;font-weight:650;padding:19px max(5vw, (100vw - 680px)/2)}
+main{margin:5vh auto;width:min(90%,680px)}
+h1{font-size:clamp(1.7rem,5vw,2.1rem);letter-spacing:-.04em;margin:0}
+p,li{color:#41536f} li{overflow-wrap:anywhere;margin-bottom:6px}
+section{padding:24px;border:1px solid #d1d8e9;border-radius:14px;background:white}
+label{display:block;font-weight:650}
+input{display:block;width:100%;margin:12px 0;font:inherit}
+input::file-selector-button{border:0;border-radius:8px;padding:12px 17px;color:white;background:#583abc;font:inherit;cursor:pointer}
+output{display:block;overflow-wrap:anywhere;margin-top:18px;border-radius:6px;padding:12px;font-weight:600;background:#eff1fb}
+output[data-state="ok"]{background:#def6ec;color:#005540}
+output[data-state="bad"]{background:#fff0ee;color:#912b21}
+footer{margin-top:22px;font-size:.88rem;color:#495977;overflow-wrap:anywhere}code{font-size:.92em}
+</style>
+<header>Integration Desk</header>
+<main>
+<h1>Verificar el instalador</h1>
+<p>Usa una copia del verificador validada por tu equipo de TI. Antes de abrir el ZIP, selecciona juntos estos tres archivos de la misma versión.</p>
+<ol><li>El instalador ZIP con su nombre original</li><li><code>integration-desk-installers.json</code></li><li><code>integration-desk-installers.json.sig</code></li></ol>
+<section>
+<label for="bundle">Archivos de la versión</label>
+<input id="bundle" type="file" multiple accept=".zip,.json,.sig">
+<output aria-live="polite">Aún no se ha verificado ningún archivo.</output>
+</section>
+<footer>El navegador comprueba la firma Ed25519 del índice, el tamaño y la huella SHA-256 del ZIP en este equipo. Funciona sin conexión desde la versión 1.11.0. Comprueba también que la versión coincide con la que esperabas.<p>Huella SHA-256 de la clave pública (SPKI)<br><code id="fingerprint"></code></p></footer>
+</main>
+<script>
+const input=document.querySelector('input'),statusBox=document.querySelector('output');
+const keyBytes=Uint8Array.from(atob('MCowBQYDK2VwAyEAzq68iN2G388ti4eku1R1RwfnqJbcEYP3YQ6eocyjBYo='),c=>c.charCodeAt(0));
+const hash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),v=>v.toString(16).padStart(2,'0')).join('');
+if(crypto.subtle)hash(keyBytes).then(s=>document.getElementById('fingerprint').textContent=s);
+let revision=0;
+function show(state,text){statusBox.dataset.state=state;statusBox.textContent=text}
+input.onchange=async()=>{
+ const ticket=++revision, files=Array.from(input.files);
+ show('waiting','Verificando los archivos…');
+ try {
+ const zip=files.find(f=>f.name.endsWith('.zip')),index=files.find(f=>f.name==='integration-desk-installers.json'),sig=files.find(f=>f.name==='integration-desk-installers.json.sig');
+ const m=/^Integration-Desk-(\d+\.\d+\.\d+)-(windows|macos|linux)-(arm64|x64)\.zip$/.exec(zip?.name);
+ if(files.length!==3||!m||!index||!sig||zip.size>268435456||index.size>8192||sig.size>128)throw Error();
+ const key=await crypto.subtle.importKey('spki',keyBytes,'Ed25519',false,['verify']);
+ const bytes=await index.arrayBuffer(),signature=Uint8Array.from(atob(await sig.text()),c=>c.charCodeAt(0));
+ if(!await crypto.subtle.verify('Ed25519',key,signature,bytes))throw Error();
+ const data=JSON.parse(new TextDecoder().decode(bytes));
+ if(data.version!==m[1]||data.schema!==1||!Array.isArray(data.files)||data.files.length!==6)throw Error();
+ const selected=data.files.filter(f=>f.name===zip.name);
+ if(selected.length!==1||selected[0].size!==zip.size||selected[0].sha256!==await hash(await zip.arrayBuffer()))throw Error();
+ if(ticket===revision)show('ok','Firma y huella verificadas. '+zip.name);
+ }catch(e){
+ if(ticket===revision)show('bad',!crypto.subtle||e.name==='NotSupportedError'?'Este navegador no permite verificar Ed25519. Utiliza otro navegador actualizado.':'No se pudo verificar el instalador. No lo abras. Comprueba los tres archivos y su versión.');
+ }
+};
+window.onpageshow=()=>{revision++;input.value='';show('waiting','Aún no se ha verificado ningún archivo.')};
+</script>
+</html>

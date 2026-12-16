@@ -9,6 +9,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    env:
+      TZ: UTC
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.value }}
@@ -31,11 +33,11 @@ jobs:
         run: |
           openssl pkeyutl -verify -rawin -pubin -inkey update-public.pem -in delivery/kit.tar -sigfile delivery/kit.tar.sig
           tar --no-same-owner --no-same-permissions -xf delivery/kit.tar -- \
-            releases/integration-desk-{app.json.gz,manifest.json} runtime/{launcher,updater}.mjs \
-            scripts/{installer,node-runtime,publish-release}.mjs scripts/release-channel.json docs/RELEASE-NOTES.md
+            releases/integration-desk-{app.json.gz,manifest.json,installers.json,installers.json.sig} runtime/{launcher,updater}.mjs \
+            scripts/{installer,installer-index,node-runtime,publish-release}.mjs scripts/release-channel.json docs/RELEASE-NOTES.md
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24.22.3
+          node-version: 24.24.0
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - id: version
         run: |

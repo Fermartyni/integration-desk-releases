@@ -1,0 +1,5 @@
+node_modules/
+delivery/
+releases/
+*.zip
+.DS_Store

@@ -1,0 +1,4 @@
+*.pem text eol=lf
+*.mjs text eol=lf
+*.sig binary
+*.tar binary

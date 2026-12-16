@@ -3,5 +3,7 @@
   "version": "1.4.0",
   "private": true,
   "type": "module",
-  "dependencies": { "jszip": "3.10.1" }
+  "dependencies": {
+    "jszip": "3.10.2"
+  }
 }
