@@ -1,5 +1,7 @@
 node_modules/
-delivery/
+/delivery/*
+!/delivery/kit.tar
+!/delivery/kit.tar.sig
 releases/
 *.zip
 .DS_Store
