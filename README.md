@@ -1,6 +1,6 @@
 # Integration Desk
 
-Aplicación local para trabajar con Boomi, Salesforce y OData. Las conexiones se guardan cifradas en el perfil de tu navegador.
+Aplicación local para explorar datos y relaciones con OData, Boomi y Salesforce. Las conexiones se guardan cifradas en el perfil de tu navegador.
 
 **[Descargar la última versión para Windows, macOS o Linux](https://github.com/Fermartyni/integration-desk-releases/releases/latest)**
 
@@ -23,7 +23,15 @@ El lanzador abre Integration Desk en tu navegador. Mantenlo abierto mientras tra
 
 Si ya tienes conexiones, cierra el lanzador anterior y utiliza el mismo navegador, perfil y dirección que antes (por defecto, `http://127.0.0.1:4310`). Tu bóveda cifrada, idioma y tema pertenecen a ese perfil.
 
-Las nuevas versiones de la aplicación se descargan en segundo plano. Cuando el aviso indique que una versión está preparada, cierra y vuelve a abrir el lanzador para usarla.
+## Cambiar de versión
+
+Desde la **versión 1.12.0** las actualizaciones son manuales. El lanzador ejecuta la versión del ZIP. Puedes abrir la aplicación y explorar un XML local sin conexión a Internet. La aplicación no busca actualizaciones al arrancar ni durante la sesión. Los conectores acceden a los servicios que configures al utilizarlos.
+
+1. Descarga el ZIP de la versión que quieras instalar y verifica la descarga como se indica abajo.
+2. Cierra la terminal del lanzador anterior con Ctrl+C y extrae el ZIP en una carpeta nueva.
+3. Abre el nuevo lanzador y actualiza tus accesos directos. Conserva el mismo navegador, perfil, dirección y puerto.
+
+Los lanzadores de la versión 1.11.0 y anteriores pueden seguir consultando GitHub si los vuelves a abrir. Recargar la pestaña no cambia el lanzador. Repite la instalación manual para aplicar futuros parches de seguridad.
 
 ## Verificar la descarga antes de abrirla
 
@@ -32,7 +40,7 @@ Desde la versión 1.11.0, descarga el ZIP y los archivos `integration-desk-insta
 Para la comprobación por consola, usa una instalación independiente de Node y copias de confianza de `verify-zip.mjs` y `update-public.pem` en la misma carpeta. El índice y su firma deben estar junto al ZIP.
 
 ```sh
-node verify-zip.mjs Integration-Desk-1.11.0-windows-x64.zip
+node verify-zip.mjs Integration-Desk-1.12.0-windows-x64.zip
 ```
 
-La actualización automática de la aplicación conserva el motor y el lanzador antiguos. Para actualizar estos componentes a Node 24.24.0, cierra el lanzador anterior y abre el del nuevo ZIP verificado. Mantén el mismo perfil de navegador, dirección y puerto. Para añadir un bloqueo por frase de paso, entra en Conexiones y guarda la frase de forma segura. La aplicación no puede recuperarla.
+Para añadir un bloqueo por frase de paso, entra en Conexiones y guarda la frase de forma segura. La aplicación no puede recuperarla.
